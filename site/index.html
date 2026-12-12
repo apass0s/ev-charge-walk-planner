@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV Charge &amp; Walk Planner</title>
+  <meta name="description" content="Work out when to leave home so you reach your charging EV at the right battery level.">
+  <meta name="theme-color" content="#171a19">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1>EV Charge &amp; Walk Planner</h1>
+    <p>When to leave home so you reach your car at the right charge.</p>
+  </header>
+
+  <main>
+    <section class="answer" aria-labelledby="answer-label">
+      <h2 id="answer-label">Leave home between</h2>
+      <p class="answer-times" id="answer-times"></p>
+      <p class="countdown" id="countdown" hidden></p>
+      <p class="recommendation" id="recommendation" aria-live="polite"></p>
+      <ul class="notices" id="notices" aria-live="polite"></ul>
+      <noscript>This planner runs entirely in your browser and needs JavaScript.</noscript>
+    </section>
+
+    <form id="planner-form" class="inputs" autocomplete="off" novalidate aria-label="Charging and walking details">
+      <fieldset>
+        <legend>Vehicle</legend>
+        <div class="field wide">
+          <label for="currentSoc">Current charge</label>
+          <div class="with-slider">
+            <input type="range" id="currentSocSlider" min="0" max="100" step="1" aria-label="Current charge slider">
+            <span class="unit-box"><input type="number" id="currentSoc" min="0" max="100" step="any" inputmode="decimal" aria-describedby="currentSoc-error"><span aria-hidden="true">%</span></span>
+          </div>
+          <p class="error" id="currentSoc-error"></p>
+        </div>
+        <div class="field wide inline">
+          <label for="batteryCapacityKwh">Battery capacity</label>
+          <span class="unit-box"><input type="number" id="batteryCapacityKwh" min="1" max="500" step="any" inputmode="decimal" aria-describedby="batteryCapacityKwh-error"><span aria-hidden="true">kWh</span></span>
+          <p class="error" id="batteryCapacityKwh-error"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Charging</legend>
+        <div class="when wide">
+          <div class="field">
+            <label for="startDate">Start date</label>
+            <input type="date" id="startDate" aria-describedby="start-error">
+          </div>
+          <div class="field">
+            <label for="startTime">Start time</label>
+            <input type="time" id="startTime" aria-describedby="start-error">
+          </div>
+        </div>
+        <p class="error wide" id="start-error"></p>
+        <button type="button" class="wide" id="use-now">Use current date and time</button>
+        <div class="field">
+          <label for="powerKw">Station power</label>
+          <span class="unit-box"><input type="number" id="powerKw" min="0.1" max="500" step="any" inputmode="decimal" aria-describedby="powerKw-error power-hint"><span aria-hidden="true">kW</span></span>
+          <p class="error" id="powerKw-error"></p>
+        </div>
+        <div class="field">
+          <label for="efficiencyPct">Efficiency</label>
+          <span class="unit-box"><input type="number" id="efficiencyPct" min="1" max="100" step="any" inputmode="decimal" aria-describedby="efficiencyPct-error"><span aria-hidden="true">%</span></span>
+          <p class="error" id="efficiencyPct-error"></p>
+        </div>
+        <p class="hint wide" id="power-hint">If your car accepts less than the station offers, enter the car’s limit.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Target charge</legend>
+        <div class="presets wide" role="group" aria-label="Common target ranges">
+          <button type="button" data-min="70" data-max="80">70–80%</button>
+          <button type="button" data-min="80" data-max="90">80–90%</button>
+          <button type="button" data-min="90" data-max="100">90–100%</button>
+        </div>
+        <div class="field">
+          <label for="minSoc">Minimum</label>
+          <span class="unit-box"><input type="number" id="minSoc" min="0" max="100" step="any" inputmode="decimal" aria-describedby="minSoc-error"><span aria-hidden="true">%</span></span>
+          <p class="error" id="minSoc-error"></p>
+        </div>
+        <div class="field">
+          <label for="maxSoc">Maximum</label>
+          <span class="unit-box"><input type="number" id="maxSoc" min="0" max="100" step="any" inputmode="decimal" aria-describedby="maxSoc-error"><span aria-hidden="true">%</span></span>
+          <p class="error" id="maxSoc-error"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Walking</legend>
+        <div class="field wide inline">
+          <label for="walkingMinutes">Home to station</label>
+          <span class="unit-box"><input type="number" id="walkingMinutes" min="0" max="600" step="1" inputmode="numeric" aria-describedby="walkingMinutes-error"><span aria-hidden="true">min</span></span>
+          <p class="error" id="walkingMinutes-error"></p>
+        </div>
+      </fieldset>
+
+      <button type="button" id="reset">Reset to defaults</button>
+    </form>
+
+    <div class="details" id="details">
+      <section id="timeline-section" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Timeline</h2>
+        <div id="timeline"></div>
+        <ul class="legend" id="legend"></ul>
+      </section>
+
+      <section aria-labelledby="milestones-title">
+        <h2 id="milestones-title">Milestones</h2>
+        <table id="milestones" aria-labelledby="milestones-title"></table>
+        <dl class="facts" id="facts"></dl>
+      </section>
+
+      <section class="about" aria-labelledby="about-title">
+        <h2 id="about-title">How close is this?</h2>
+        <p>Times are estimates that assume constant charging power. Real sessions vary with the station, battery and outside temperature, charging losses, and how your car manages charging as it fills. Check your car’s app before you set off if you can.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
