@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULTS } from '../site/js/config.js';
+import { REFERENCE } from './reference.js';
 import { formatDuration, formatTime, fromInputValues, spansDays, toDateValue, toTimeValue } from '../site/js/datetime.js';
 import { createPlan } from '../site/js/engine/planner.js';
 import { countdown, notices, recommendation } from '../site/js/messages.js';
 
 const at = (h, m = 0, s = 0, day = 10) => new Date(2026, 5, day, h, m, s);
-const planFor = (overrides = {}) => createPlan({ ...DEFAULTS, start: at(14), ...overrides });
+const planFor = (overrides = {}) => createPlan({ ...REFERENCE, start: at(14), ...overrides });
 
 test('clock times round to the nearest minute, including over midnight', () => {
   assert.equal(formatTime(at(22, 46, 29)), '22:46');

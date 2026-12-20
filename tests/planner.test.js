@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULTS } from '../site/js/config.js';
+import { REFERENCE } from './reference.js';
 import { createConstantPowerModel } from '../site/js/engine/charging-model.js';
 import { createPlan, windowTightness } from '../site/js/engine/planner.js';
 
 const START = new Date(2026, 5, 10, 14, 0);
-const input = (overrides = {}) => ({ ...DEFAULTS, start: START, ...overrides });
+const input = (overrides = {}) => ({ ...REFERENCE, start: START, ...overrides });
 const minutesAfter = (date, from = START) => (date - from) / 60_000;
 const near = (actual, expected, tolerance = 1e-3) =>
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} is not close to ${expected}`);
@@ -158,4 +158,9 @@ test('a different charging model can be swapped in', () => {
   const plan = createPlan(input(), tapered);
   near(plan.min.chargingMinutes, 175.926);
   near(plan.rangeMinutes, 35.185 * 2);
+});
+
+test('the app defaults form a valid plan', async () => {
+  const { DEFAULTS } = await import('../site/js/config.js');
+  assert.equal(createPlan({ ...DEFAULTS, start: START }).status, 'charging');
 });

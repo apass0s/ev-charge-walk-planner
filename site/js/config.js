@@ -5,6 +5,6 @@ export const DEFAULTS = Object.freeze({
   minSoc: 80,
   maxSoc: 90,
   powerKw: 7.2,
-  efficiencyPct: 90,
-  walkingMinutes: 15,
+  efficiencyPct: 85,
+  walkingMinutes: 30,
 });

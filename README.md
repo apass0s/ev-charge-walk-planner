@@ -29,14 +29,14 @@ For each target charge level (SOC):
 
 The departure window runs from the minimum target's departure time to the maximum target's.
 
-With the defaults (38 kWh, 30% now, 7.2 kW at 90%, 15 min walk), a charge started at 14:00 gives:
+With the defaults (38 kWh, 30% now, 7.2 kW at 85%, 30 min walk), a charge started at 14:00 gives:
 
 | | 80% | 90% |
 | --- | --- | --- |
 | Energy needed | 19 kWh | 22.8 kWh |
-| Charging time | 2 h 56 min | 3 h 31 min |
-| Reached at | 16:56 | 17:31 |
-| Leave home at | 16:41 | 17:16 |
+| Charging time | 3 h 6 min | 3 h 44 min |
+| Reached at | 17:06 | 17:44 |
+| Leave home at | 16:36 | 17:14 |
 
 Times are kept exact internally and rounded to the nearest minute for display. Durations are added as elapsed time in your device's timezone, so midnight, month ends and daylight saving changes are handled.
 
@@ -75,7 +75,7 @@ site/                        everything that gets deployed
     timeline.js              draws the timeline
     messages.js              recommendation, warnings and countdown text
     datetime.js              local time parsing and formatting
-    config.js                default values
+    config.js                default values (tests use their own, in tests/reference.js)
     engine/                  calculations only, no UI code
       charging-model.js      energy and time between two charge levels
       planner.js             milestones and departure window
